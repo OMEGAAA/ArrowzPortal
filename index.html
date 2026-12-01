@@ -257,7 +257,9 @@
                         resultDate = d;
                     }
                 }
-                dateEl.textContent = resultDate.getFullYear() + '.' + String(resultDate.getMonth() + 1).padStart(2, '0');
+                dateEl.textContent = window.RANKING_MONTH || (
+                    resultDate.getFullYear() + '.' + String(resultDate.getMonth() + 1).padStart(2, '0')
+                );
             }
 
             // --- Overall ranking table (top 10) ---

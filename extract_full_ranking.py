@@ -261,17 +261,21 @@ def keep_latest(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return ranking_data
 
 
-def write_ranking_data(records: list[dict[str, Any]]) -> None:
+def write_ranking_data(records: list[dict[str, Any]], months: set[str]) -> None:
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     json_str = json.dumps(records, ensure_ascii=False, separators=(",", ":"))
-    OUTPUT_PATH.write_text(f"window.RANKING_DATA = {json_str};\n", encoding="utf-8")
+    content = f"window.RANKING_DATA = {json_str};\n"
+    if len(months) == 1:
+        content += f"window.RANKING_MONTH = {json.dumps(next(iter(months)))};\n"
+    OUTPUT_PATH.write_text(content, encoding="utf-8")
 
 
 def main() -> None:
     workbook_path = find_workbook()
     source, records = read_workbook(workbook_path)
+    months = {record["test_date"].strftime("%Y.%m") for record in records if record["test_date"]}
     ranking_data = keep_latest(records)
-    write_ranking_data(ranking_data)
+    write_ranking_data(ranking_data, months)
 
     print(f"Reading file: {workbook_path}")
     print(f"Detected format: {source}")
